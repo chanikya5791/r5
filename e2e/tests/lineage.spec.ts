@@ -42,3 +42,25 @@ test('shows stale stock on preview without placing an order', async ({ page, req
   expect(orders.ok()).toBe(true);
   expect((await orders.json()).total).toBe(0);
 });
+
+test('checks fulfillment for multiple items using current stock and delivery preferences', async ({ page, request }) => {
+  const first = await newProduct(request, { stock: 5 });
+  const second = await newProduct(request, { stock: 3 });
+  const customer = await newCustomer(request);
+  const headers = { authorization: `Bearer ${customer.token}` };
+  const preferences = '/api/users/users/me/delivery-preferences';
+  expect((await request.put(preferences, { headers, data: { channels: ['email'], instructions: '' } })).ok()).toBe(true);
+  try {
+    await loginInBrowser(page, customer);
+    await addToCartBySearch(page, first);
+    await addToCartBySearch(page, second);
+    await page.getByTestId('nav-cart').click();
+    await page.getByRole('button', { name: 'Check fulfillment' }).click();
+    const preview = page.getByRole('region', { name: 'Fulfillment preview' });
+    await expect(preview).toContainText('All items available');
+    await expect(preview).toContainText('Notification channels: email');
+    await expect(preview.getByRole('listitem')).toHaveCount(2);
+  } finally {
+    expect((await request.delete(preferences, { headers })).status()).toBe(204);
+  }
+});
