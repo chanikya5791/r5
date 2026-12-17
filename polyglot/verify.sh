@@ -15,8 +15,10 @@ trap finish EXIT
 (cd "$root/r2/polyglot" && mvn -q -DskipTests package)
 (cd "$root/r3/polyglot" && go build -o "$work/catalog" .)
 rustc --edition 2021 "$root/r4/polyglot/worker.rs" -o "$work/worker"
+python3 -m venv "$work/python"
+"$work/python/bin/python" -m pip install -r "$root/r6/polyglot/requirements.txt"
 STOCK_DB="$work/stock.json" "$work/catalog" >"$work/catalog.log" 2>&1 & pids+=("$!")
-PROFILES_DB="$work/profiles.sqlite" python3 "$root/r6/polyglot/server.py" >"$work/profiles.log" 2>&1 & pids+=("$!")
+PROFILES_DB="$work/profiles.sqlite" "$work/python/bin/python" "$root/r6/polyglot/server.py" >"$work/profiles.log" 2>&1 & pids+=("$!")
 java -jar "$root/r2/polyglot/target/orders-1.0.0.jar" --server.address=127.0.0.1 --server.port=18102 \
   --spring.datasource.url="$SHOPLITE_JDBC_URL" --spring.datasource.username="$SHOPLITE_DB_USER" >"$work/orders.log" 2>&1 & pids+=("$!")
 node "$root/r1/polyglot/server.mjs" >"$work/ui.log" 2>&1 & pids+=("$!")
