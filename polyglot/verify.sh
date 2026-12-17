@@ -20,6 +20,7 @@ python3 -m venv "$work/python"
 STOCK_DB="$work/stock.json" "$work/catalog" >"$work/catalog.log" 2>&1 & pids+=("$!")
 PROFILES_DB="$work/profiles.sqlite" "$work/python/bin/python" "$root/r6/polyglot/server.py" >"$work/profiles.log" 2>&1 & pids+=("$!")
 java -jar "$root/r2/polyglot/target/orders-1.0.0.jar" --server.address=127.0.0.1 --server.port=18102 \
+  --shoplite.catalog=http://127.0.0.1:18103 --shoplite.profiles=http://127.0.0.1:18106 \
   --spring.datasource.url="$SHOPLITE_JDBC_URL" --spring.datasource.username="$SHOPLITE_DB_USER" >"$work/orders.log" 2>&1 & pids+=("$!")
 node "$root/r1/polyglot/server.mjs" >"$work/ui.log" 2>&1 & pids+=("$!")
 for port in 18102 18103 18106; do curl -fsS --retry 15 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/health" >/dev/null; done
