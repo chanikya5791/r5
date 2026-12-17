@@ -1,0 +1,9 @@
+{
+  "r6":{"command":["python3","-m","app.main"],"health":"/health"},
+  "r3":{"command":["python3","-m","app.main"],"health":"/health"},
+  "r2":{"command":["java","-jar","{ORDERS_JAR}"],"snapshotFiles":{"ORDERS_JAR":"target/shoplite-orders-1.0.0.jar"},"health":"/health","env":{"CATALOG_API_URL":"{R3_URL}","USERS_API_URL":"{R6_URL}"}},
+  "r4":{"command":["npm","start"],"health":"/health","env":{"CATALOG_API_URL":"{R3_URL}","ORDERS_API_URL":"{R2_URL}"}},
+  "r9":{"command":["go","run","."],"probe":["grpcurl","-plaintext","-max-time","2","{HOST}:{PORT}","list"],"env":{"QUOTE_ADDR":"{HOST}:{PORT}"}},
+  "r1":{"command":["npm","start","--","--port","{PORT}"],"health":"/","bodyIncludes":"ShopLite","env":{"CATALOG_API_URL":"{R3_URL}","ORDERS_API_URL":"{R2_URL}","USERS_API_URL":"{R6_URL}"}},
+  "r8":{"command":["npm","start"],"health":"/","bodyIncludes":"ShopLite","env":{"CATALOG_API_URL":"{R3_URL}","ORDERS_API_URL":"{R2_URL}","USERS_API_URL":"{R6_URL}"}}
+}
